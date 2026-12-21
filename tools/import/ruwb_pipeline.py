@@ -15,7 +15,7 @@ METH = [(r"аэрогрил", "airfryer"), (r"мультиварк", "multicooke
         (r"духовк|запек|запеч|выпек", "oven"), (r"сковород|обжар|жар", "pan"), (r"кастрюл|варит|вари|отвар|кипят|туш", "pot")]
 CMAP = {c["name"].split()[0].lower()[:7]: c["id"] for c in CUI}
 ADJ = [(c["name"].split()[0].lower()[:-2], c["id"]) for c in CUI if c["id"] not in ("world", "home")]
-COUNTRY = [(r"итали", "italian"), (r"франц", "french"), (r"испан", "spanish"), (r"греци|греч", "greek"), (r"германи|немец", "german"), (r"венгр", "hungarian"),
+COUNTRY = [(r"итали", "italian"), (r"франц", "french"), (r"испан", "spanish"), (r"греци|греческ", "greek"), (r"германи|немец", "german"), (r"венгр", "hungarian"),
            (r"англи|британ|шотланд|ирланд", "british"), (r"польш|польск", "polish"), (r"турци|турец", "turkish"), (r"ливан", "lebanese"), (r"марокк", "moroccan"),
            (r"инди[яйи]|индийск", "indian"), (r"кита[йя]|китайск", "chinese"), (r"япони|японск", "japanese"), (r"коре[яйи]|корейск", "korean"), (r"таиланд|тайск", "thai"),
            (r"вьетнам", "vietnamese"), (r"мексик", "mexican"), (r"америк|сша", "american"), (r"бразил", "brazilian"), (r"грузи", "georgian"), (r"армени|армянск", "armenian"),
@@ -89,7 +89,7 @@ for r in data:
     if bk:
         src = "«" + bk["title"] + "»" + (", " + bk["author"] if bk.get("author") else "") + (", " + bk["year"] if bk.get("year") else "")
         rid, era, about = "ru_" + bk["code"] + "_" + slug(r["title"]), bk.get("era", "classic"), r["intro"][:400] or "Рецепт из книги " + src + "."
-        hist = f"Источник: книга {src}" + (f", раздел «{r['cats'][-1]}»" if r["cats"] else "") + ". Граммовки и КБЖУ рассчитаны по справочнику ГурманГида."
+        hist = (f"Источник: {bk['title']}, {r['url']}" if r.get("url") else f"Источник: книга {src}" + (f", раздел «{r['cats'][-1]}»" if r["cats"] else "")) + ". Граммовки и КБЖУ рассчитаны по справочнику ГурманГида."
     else:
         rid, era, about = "ru_" + slug(r["title"]), "classic", r["intro"][:400] or "Рецепт из русского Викиучебника."
         hist = f"Рецепт из открытой кулинарной книги русского Викиучебника («Рецепт:{r['title']}», ru.wikibooks.org, лицензия CC BY-SA 4.0). Граммовки и КБЖУ рассчитаны по справочнику ГурманГида."

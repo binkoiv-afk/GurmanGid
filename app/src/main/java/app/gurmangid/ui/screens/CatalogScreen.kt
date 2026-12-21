@@ -47,6 +47,11 @@ fun CatalogScreen(vm: AppViewModel, nav: Nav) {
             tabs.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t) }) }
         }
         LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
+            item {
+                CatalogRow("🔎", "Все рецепты: ${recipes.size}", "Сортировка и фильтры по времени, калориям, белку, продуктам, кухне, источнику…") {
+                    nav.list("all", "all", "Все рецепты")
+                }
+            }
             when (tab) {
                 0 -> {
                     vm.content.cuisines.groupBy { it.region }.forEach { (region, list) ->

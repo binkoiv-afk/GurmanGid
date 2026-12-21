@@ -99,6 +99,88 @@ def load_epub(path):
     return out
 
 
+def ocr_fix(t):
+    """Частые ошибки распознавания цифр в списках продуктов."""
+    t = re.sub(r"(?<![\wа-яё])[\[\]|Г](?=\s*(?:/\d|ст\.|ч\.|стакан|чашк|шт|кг|г\b|л\b|луковиц|морков|яйц|зубч))", "1", t)
+    t = re.sub(r"(?<![\wа-яё])[\[\]|Г]/(\d)", r"1/\1", t)
+    t = re.sub(r"(?<![\wа-яё])З(?=\s*(?:ст|ч|шт|г\b|кг|стак|зубч))", "3", t)
+    t = re.sub(r"(\d+) 2 (?=[а-яё]{3})", r"\1 г ", t)
+    t = re.sub(r"(?<![\wа-яё])[\[\]|](?=\s+[а-яё])", "1", t)
+    t = re.sub(r"(?<![\wа-яё])Г(?=[-—–]\d)", "1", t)
+    t = re.sub(r"(?<![\wа-яё])Г([ОO0]{1,2})(?=\s*(?:г|мл)\b)", lambda m: "1" + "0" * len(m.group(1)), t)
+    t = re.sub(r"(\d)\s*ст\.л\.", r"\1 ст. л.", t)
+    return t
+
+
+def load_ocr(folder):
+    """Страницы, распознанные tesseract (0001.txt…), → поток абзацев. Колонтитулы и узкие врезки на полях отбрасываются."""
+    import glob, collections
+    pages = [open(f, encoding="utf-8", errors="replace").read() for f in sorted(glob.glob(os.path.join(folder, "*.txt")))]
+    lines_all = collections.Counter(l.strip() for pg in pages for l in pg.split("\n") if l.strip())
+    running = {l for l, c in lines_all.items() if c > max(5, len(pages) // 10) and len(l) < 60}
+    out = []
+    for pg in pages:
+        paras, cur = [], []
+        for l in pg.split("\n"):
+            l = l.rstrip()
+            if not l.strip() or l.strip() in running or re.fullmatch(r"\s*[\d\W]{1,6}\s*", l):
+                if cur: paras.append(cur); cur = []
+                continue
+            cur.append(l.strip())
+        if cur: paras.append(cur)
+        for p in paras:
+            if len(p) >= 3 and sum(len(x) for x in p) / len(p) < 24: continue  # врезка на полях
+            txt = ""
+            for x in p:
+                if txt.endswith("-") and not txt.endswith(" -") and x[:1].islower(): txt = txt[:-1] + x
+                else: txt = (txt + " " + x) if txt else x
+            txt = ocr_fix(norm(txt))
+            if len(p) == 1 and len(txt) < 70 and not re.search(r"[.,:;]$", txt) and txt[:1].isupper():
+                out.append(("p", txt[:1] + txt[1:].lower() if txt.isupper() else txt, 9, False))
+            else:
+                out.append(("p", txt, 9, False))
+    return out
+
+
+BUL = re.compile(r"\s*[®•*·●©»›]+\s*")
+
+
+def load_magazine(folder):
+    """Журнальные книги «… кухня»: одна страница — один рецепт: ЗАГОЛОВОК, «Состав:» со списком, «Приготовление»."""
+    import glob
+    res = []
+    for f in sorted(glob.glob(os.path.join(folder, "*.txt"))):
+        lines = [norm(l) for l in open(f, encoding="utf-8", errors="replace").read().split("\n")]
+        lines = [l for l in lines if l]
+        title = next((l for l in lines[:6] if len(l) > 4 and sum(c.isupper() for c in l) >= .6 * sum(c.isalpha() for c in l) and sum(c.isalpha() for c in l) > 4), None)
+        if not title or not any("Состав" in l for l in lines): continue
+        ingr, steps, mode = [], [], None
+        for l in lines:
+            if l == title: continue
+            if re.match(r"^(Приготовление|КСТАТИ|Кстати)", l): mode = "step" if l.startswith("Приг") else "fact"; continue
+            if "Состав" in l:
+                before = l.split("Состав")[0].strip()
+                if before and mode == "step": steps.append(before)
+                mode = "ing"; continue
+            parts = BUL.split(l)
+            if len(parts) > 1:
+                if parts[0].strip() and mode == "step": steps.append(parts[0].strip())
+                ingr += [ocr_fix(x.strip(" ;:")) for x in parts[1:] if len(x.strip()) > 2]; continue
+            if mode == "ing" and is_ing_line(ocr_fix(l)) and len(l) < 50: ingr.append(ocr_fix(l)); continue
+            if mode in ("step", "ing") and re.search(r"[а-яё]{3}", l) and not re.fullmatch(r"[\d\W]+", l): steps.append(re.sub(r"^[\d/|›\\-]{1,2}\s+", "", l))
+        txt = ""
+        for x in steps:
+            if txt.endswith("-") and x[:1].islower(): txt = txt[:-1] + x
+            else: txt = (txt + " " + x) if txt else x
+        sents = [x.strip() for x in re.split(r"(?<=[.!])\s+(?=[А-ЯЁ])", txt) if len(x.strip()) > 10]
+        sents = [re.sub(r"\s{2,}", " ", re.sub(r"(?<!\w)[‚“”\"{}|/\\)(]+(?!\w)|[“”]", " ", x)).strip() for x in sents]
+        ingr = [x for x in ingr if not re.search(r"[A-Za-z{}\[\]!]|^[а-яё]{1,3}\s|^[a-zа-яё]+$", x) or re.search(r"\d", x)]
+        if len(ingr) >= 2 and sents:
+            t = re.sub(r"^[^А-ЯЁа-яё«]+", "", title).capitalize()
+            res.append({"title": re.sub(r"[^\w»«\s()-]+$", "", t).strip(), "ingr": ingr, "steps": sents[:15], "intro": "", "notes": [], "cats": [], "category": "", "servings": "", "time": ""})
+    return res
+
+
 # ---------- классификация строк ----------
 def is_ing_line(s):
     t = re.sub(r"^[•·*–—\-\s]+", "", s)
@@ -238,10 +320,10 @@ if __name__ == "__main__":
     allr = []
     for bk in json.load(open(books)):
         try:
-            st = load_epub(bk["path"]) if bk["path"].endswith(".epub") else load_fb2(bk["path"])
+            st = load_epub(bk["path"]) if bk["path"].endswith(".epub") else load_ocr(bk["path"]) if os.path.isdir(bk["path"]) else load_fb2(bk["path"])
         except Exception as e:
             print("ERR", bk["code"], e); continue
-        rs = recipes_from(st)
+        rs = load_magazine(bk["path"]) if bk.get("magazine") else recipes_from(st)
         for r in rs: r["book"] = bk["code"]
         print(bk["code"], bk["title"][:40], "blocks", len(st), "recipes", len(rs))
         allr += rs

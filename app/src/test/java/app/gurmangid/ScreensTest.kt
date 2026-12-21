@@ -93,4 +93,18 @@ class ScreensTest {
         rule.onNodeWithText("Колумбов обмен", substring = true).performScrollTo().performClick()
         shot("24_article")
     }
+
+    @Test
+    fun filters() {
+        skipWelcome()
+        rule.onNodeWithText("Каталог").performClick()
+        rule.onNodeWithText("Все рецепты", substring = true).performClick()
+        shot("30_all")
+        rule.onNodeWithText("Фильтры", substring = true).performClick()
+        shot("31_filters")
+        rule.onNodeWithText("Больше белка").performClick()
+        rule.onNodeWithText("до 30 мин").performClick()
+        rule.onNodeWithText("Показать", substring = true).performClick()
+        shot("32_filtered")
+    }
 }

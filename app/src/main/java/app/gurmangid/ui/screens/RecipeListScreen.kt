@@ -23,6 +23,11 @@ import app.gurmangid.ui.AppViewModel
 import app.gurmangid.ui.Nav
 import app.gurmangid.ui.components.BackBar
 import app.gurmangid.ui.components.EmptyState
+import app.gurmangid.ui.components.FilterSheet
+import app.gurmangid.ui.components.RecipeFilter
+import app.gurmangid.ui.components.SortBy
+import app.gurmangid.ui.components.applyFilter
+import androidx.compose.foundation.layout.padding
 import app.gurmangid.ui.components.RecipeRow
 
 /** Поиск: название, кухня, продукты, описание. Регистронезависимо, «ё» = «е». */
@@ -47,8 +52,9 @@ fun RecipeListScreen(vm: AppViewModel, nav: Nav, type: String, value: String, ti
     val recipes by vm.recipes.collectAsStateWithLifecycle()
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     val folderItems by vm.folderItems.collectAsStateWithLifecycle()
-    var courseFilter by rememberSaveable { mutableStateOf<String?>(null) }
-    var sort by rememberSaveable { mutableStateOf("default") }
+    val pantry by vm.pantry.collectAsStateWithLifecycle()
+    var f by androidx.compose.runtime.remember { mutableStateOf(RecipeFilter()) }
+    var showFilters by rememberSaveable { mutableStateOf(false) }
 
     val base = when (type) {
         "cuisine" -> recipes.filter { it.cuisine?.id == value }
@@ -64,12 +70,13 @@ fun RecipeListScreen(vm: AppViewModel, nav: Nav, type: String, value: String, ti
         else -> recipes
     }
     val courses = Course.entries.filter { c -> base.any { it.course == c } }
-    val filtered = base.filter { courseFilter == null || it.course.id == courseFilter }.let { l ->
-        when (sort) {
-            "time" -> l.sortedBy { it.time }
-            "kcal" -> l.sortedBy { it.perServing.kcal }
-            else -> l
+    val filtered = androidx.compose.runtime.remember(base, f, pantry) { applyFilter(base, f, pantry) }
+    if (showFilters) {
+        Column(Modifier.fillMaxSize()) {
+            BackBar("Фильтры и сортировка", { showFilters = false })
+            FilterSheet(f, vm.content.cuisines, hide = setOf(type), count = filtered.size, onChange = { f = it }, onClose = { showFilters = false })
         }
+        return
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -85,12 +92,21 @@ fun RecipeListScreen(vm: AppViewModel, nav: Nav, type: String, value: String, ti
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    item { FilterChip(sort == "time", { sort = if (sort == "time") "default" else "time" }, { Text("⏱ Быстрее") }) }
-                    item { FilterChip(sort == "kcal", { sort = if (sort == "kcal") "default" else "kcal" }, { Text("🔥 Легче") }) }
+                    item {
+                        FilterChip(f.activeCount > 0 || f.sort != SortBy.DEFAULT, { showFilters = true },
+                            { Text("⚙ Фильтры" + (if (f.activeCount > 0) " (${f.activeCount})" else "") + " · " + f.sort.title) })
+                    }
+                    item { FilterChip(f.sort == SortBy.FAST, { f = f.copy(sort = if (f.sort == SortBy.FAST) SortBy.DEFAULT else SortBy.FAST) }, { Text("⏱ Быстрее") }) }
+                    item { FilterChip(f.sort == SortBy.LIGHT, { f = f.copy(sort = if (f.sort == SortBy.LIGHT) SortBy.DEFAULT else SortBy.LIGHT) }, { Text("🔥 Легче") }) }
                     if (courses.size > 1 && type != "course") items(courses) { c ->
-                        FilterChip(courseFilter == c.id, { courseFilter = if (courseFilter == c.id) null else c.id }, { Text("${c.emoji} ${c.title}") })
+                        FilterChip(c.id in f.courses, { f = f.copy(courses = if (c.id in f.courses) f.courses - c.id else f.courses + c.id) }, { Text("${c.emoji} ${c.title}") })
                     }
                 }
+            }
+            item {
+                Text("Найдено: ${filtered.size}", style = androidx.compose.material3.MaterialTheme.typography.labelMedium,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, top = 6.dp))
             }
             if (filtered.isEmpty()) item {
                 EmptyState("🍽️", "Ничего не нашлось", "Попробуйте другой запрос или уберите фильтры.")
