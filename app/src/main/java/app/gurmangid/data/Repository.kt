@@ -17,9 +17,12 @@ class Repository(private val context: Context) {
     val dao = db.dao()
     private val prefs = context.getSharedPreferences("gurmangid", Context.MODE_PRIVATE)
 
-    private val builtFlow = _content.map { c -> c to c.builtIn.map { c.build(it, isUser = false) } }
+    private val initialContent = _content.value
 
-    val builtInRecipes: List<Recipe> get() = content.builtIn.map { content.build(it, isUser = false) }
+    /** Встроенные рецепты собираются один раз (их тысячи); пересборка только после обновления пакетов. */
+    val builtInRecipes: List<Recipe> by lazy { initialContent.builtIn.map { initialContent.build(it, isUser = false) } }
+
+    private val builtFlow = _content.map { c -> c to (if (c === initialContent) builtInRecipes else c.builtIn.map { c.build(it, isUser = false) }) }
 
     /** Все рецепты: свои + встроенные + скачанные. */
     val recipes: Flow<List<Recipe>> = combine(builtFlow, dao.userRecipes()) { (c, built), list ->

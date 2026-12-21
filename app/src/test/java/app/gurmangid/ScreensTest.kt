@@ -26,7 +26,13 @@ class ScreensTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
 
+    /** База рецептов грузится в фоне за заставкой — ждём её. */
+    private fun waitReady() = rule.waitUntil(180_000) {
+        rule.onAllNodesWithText("Открываю книгу", substring = true).fetchSemanticsNodes().isEmpty()
+    }
+
     private fun shot(name: String) {
+        waitReady()
         rule.waitForIdle()
         rule.onRoot().captureRoboImage("build/screens/$name.png")
     }
@@ -50,6 +56,7 @@ class ScreensTest {
     }
 
     private fun skipWelcome() {
+        waitReady()
         rule.waitForIdle()
         if (rule.onAllNodesWithText("Позже").fetchSemanticsNodes().isNotEmpty()) rule.onNodeWithText("Позже").performClick()
     }

@@ -1,9 +1,12 @@
-# Рецепты русского Викиучебника → формат ГурманГида. Запуск: python3 ruwb_pipeline.py raw.json ingredients.json cuisines.json out.json
+# Рецепты русского Викиучебника и русских книг → формат ГурманГида.
+# Запуск: python3 ruwb_pipeline.py raw.json ingredients.json cuisines.json out.json [books.json]
+# С books.json записи с полем "book" получают id ru_<код книги>_…, кухню/способ/эпоху книги и ссылку на источник.
 import json, re, sys, os, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ru_map import match, grams
 
 raw, ip, cp, out = sys.argv[1:5]
+BOOKS = {b["code"]: b for b in json.load(open(sys.argv[5]))} if len(sys.argv) > 5 else {}
 ING = json.load(open(ip)); CUI = json.load(open(cp)); data = json.load(open(raw))
 COURSE = [(r"перв|суп|борщ|щи\b|солянк|уха|окрошк|бульон", "soup"), (r"соус|заправк|подлив", "sauce"), (r"салат", "salad"), (r"напит|коктейл|морс|компот|квас|чай|кофе|ласси|сок\b|смузи", "drink"),
           (r"десерт|торт|пирожн|печень|конфет|варень|джем|мороже|крем|сладк|пудинг|желе|мусс", "dessert"), (r"выпечк|пирог|пирож|хлеб|булоч|тесто|пицц|лепёш|лепеш", "baking"),
@@ -11,6 +14,21 @@ COURSE = [(r"перв|суп|борщ|щи\b|солянк|уха|окрошк|б
 METH = [(r"аэрогрил", "airfryer"), (r"мультиварк", "multicooker"), (r"микроволн", "microwave"), (r"гриль|мангал|шампур|углях", "grill"), (r"на пару|пароварк", "steamer"),
         (r"духовк|запек|запеч|выпек", "oven"), (r"сковород|обжар|жар", "pan"), (r"кастрюл|варит|вари|отвар|кипят|туш", "pot")]
 CMAP = {c["name"].split()[0].lower()[:7]: c["id"] for c in CUI}
+ADJ = [(c["name"].split()[0].lower()[:-2], c["id"]) for c in CUI if c["id"] not in ("world", "home")]
+COUNTRY = [(r"итали", "italian"), (r"франц", "french"), (r"испан", "spanish"), (r"греци|греч", "greek"), (r"германи|немец", "german"), (r"венгр", "hungarian"),
+           (r"англи|британ|шотланд|ирланд", "british"), (r"польш|польск", "polish"), (r"турци|турец", "turkish"), (r"ливан", "lebanese"), (r"марокк", "moroccan"),
+           (r"инди[яйи]|индийск", "indian"), (r"кита[йя]|китайск", "chinese"), (r"япони|японск", "japanese"), (r"коре[яйи]|корейск", "korean"), (r"таиланд|тайск", "thai"),
+           (r"вьетнам", "vietnamese"), (r"мексик", "mexican"), (r"америк|сша", "american"), (r"бразил", "brazilian"), (r"грузи", "georgian"), (r"армени|армянск", "armenian"),
+           (r"азербайдж", "azerbaijani"), (r"узбек", "uzbek"), (r"казах", "kazakh"), (r"украин", "ukrainian"), (r"белорус", "belarusian"), (r"еврей", "jewish"), (r"росси|русск", "russian")]
+
+def cuisine_of(*texts):
+    for t in texts:
+        t = t.lower()
+        for a, cid in ADJ:
+            if re.search(r"\b" + a + r"\w*\s+(кухн|блюд)", t): return cid
+        for p, cid in COUNTRY:
+            if re.search(r"\b" + p, t): return cid
+    return None
 
 def find(t, txt, d):
     for p, v in t:
@@ -24,7 +42,12 @@ def slug(s):
 res, stats = [], {"total": 0, "low": 0, "kcal": 0, "ok": 0}
 for r in data:
     stats["total"] += 1
+    bk = BOOKS.get(r.get("book"))
     lines, custom, good, qty = [], {}, 0, 0
+    # «Говядина 300, лук 80» — голые числа в раскладках это граммы
+    bare = [l for l in r["ingr"] if re.search(r"[а-яё]\s+\d+(?:[.,]\d+)?\s*$", l.lower())]
+    if len(bare) >= 2 and len(bare) >= len([l for l in r["ingr"] if re.search(r"\d", l)]) * .6:
+        r["ingr"] = [l + " г" if l in bare else l for l in r["ingr"]]
     for l in r["ingr"]:
         if re.match(r"^(для|на)\s.{0,30}:?$", l.lower()): continue
         k = match(l, ING)
@@ -53,13 +76,26 @@ for r in data:
     for c in r["cats"]:
         m = re.match(r"([А-Яа-яё]+)\s+кухня", c)
         if m and m.group(1).lower()[:7] in CMAP: cuisine = CMAP[m.group(1).lower()[:7]]; break
+    if bk:
+        cuisine = cuisine_of(r["title"], *reversed(r["cats"])) or bk.get("cuisine") or "home"
+        r["title"] = re.sub(r"\s+(Италия|Франция|Испания|Греция|Германия|Венгрия|Англия|Польша|Турция|Китай|Япония|Корея|Индия|Мексика|США|Бразилия)$", "", r["title"])
+        if r["title"].isupper(): r["title"] = r["title"].capitalize()
+        r["title"] = r["title"].replace('"', "").strip()
     steps_txt = " ".join(r["steps"]).lower()
     methods = [v for p, v in METH if re.search(p, steps_txt)][:3] or ["nocook"]
+    if bk and bk.get("methods"): methods = list(dict.fromkeys(bk["methods"] + methods))[:3]
     tm = re.findall(r"(\d+)\s*(час|мин)", (r["time"] or "").lower())
     time = sum(int(a) * (60 if b == "час" else 1) for a, b in tm) or 45
-    res.append({"id": "ru_" + slug(r["title"]), "title": r["title"], "cuisine": cuisine, "course": course, "methods": methods, "era": "classic",
-                "servings": servings, "time": time, "difficulty": 2, "about": r["intro"][:400] or "Рецепт из русского Викиучебника.",
-                "history": f"Рецепт из открытой кулинарной книги русского Викиучебника («Рецепт:{r['title']}», ru.wikibooks.org, лицензия CC BY-SA 4.0). Граммовки и КБЖУ рассчитаны по справочнику ГурманГида.",
+    if bk:
+        src = "«" + bk["title"] + "»" + (", " + bk["author"] if bk.get("author") else "") + (", " + bk["year"] if bk.get("year") else "")
+        rid, era, about = "ru_" + bk["code"] + "_" + slug(r["title"]), bk.get("era", "classic"), r["intro"][:400] or "Рецепт из книги " + src + "."
+        hist = f"Источник: книга {src}" + (f", раздел «{r['cats'][-1]}»" if r["cats"] else "") + ". Граммовки и КБЖУ рассчитаны по справочнику ГурманГида."
+    else:
+        rid, era, about = "ru_" + slug(r["title"]), "classic", r["intro"][:400] or "Рецепт из русского Викиучебника."
+        hist = f"Рецепт из открытой кулинарной книги русского Викиучебника («Рецепт:{r['title']}», ru.wikibooks.org, лицензия CC BY-SA 4.0). Граммовки и КБЖУ рассчитаны по справочнику ГурманГида."
+    res.append({"id": rid, "title": r["title"], "cuisine": cuisine, "course": course, "methods": methods, "era": era,
+                "servings": servings, "time": time, "difficulty": 2, "about": about,
+                "history": hist,
                 "facts": r["notes"], "ing": lines, "steps": [re.sub(r"^\d+[.)]\s*", "", s) for s in r["steps"]], **({"custom": custom} if custom else {})})
     stats["ok"] += 1
 seen = set()

@@ -4,5 +4,7 @@ import android.app.Application
 import app.gurmangid.data.Repository
 
 class GurmanApp : Application() {
-    val repository by lazy { Repository(this) }
+    private val repoDelegate = lazy { Repository(this) }
+    val repository by repoDelegate
+    val isRepositoryReady: Boolean get() = repoDelegate.isInitialized()
 }
