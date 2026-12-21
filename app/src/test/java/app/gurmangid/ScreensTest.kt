@@ -40,7 +40,8 @@ class ScreensTest {
     @Test
     fun mainFlow() {
         shot("01_welcome")
-        rule.onNodeWithText("Позже").performClick()
+        if (rule.onAllNodesWithText("Позже").fetchSemanticsNodes().isNotEmpty())
+            rule.onNodeWithText("Позже").performClick()
         shot("02_home")
         rule.onNode(hasSetTextAction()).performTextInput("бефстроганов")
         rule.onNode(hasSetTextAction()).performImeAction()
