@@ -62,7 +62,8 @@ fun HomeScreen(vm: AppViewModel, nav: Nav) {
 
     val facts = remember(recipes) {
         recipes.filter { !it.isImported }.flatMap { r -> r.facts.map { it to r.id } } +
-            vm.content.cuisines.flatMap { c -> c.facts.map { it to "cuisine:${c.id}" } }
+            vm.content.cuisines.flatMap { c -> c.facts.map { it to "cuisine:${c.id}" } } +
+            vm.knowledge.articles.flatMap { a -> a.facts.map { it to "article:${a.id}" } }
     }
     val dayIndex = LocalDate.now().toEpochDay().toInt()
     val dishOfDay = recipes.filter { !it.isUser }.let { if (it.isEmpty()) null else it[Math.floorMod(dayIndex * 7, it.size)] }
@@ -103,11 +104,16 @@ fun HomeScreen(vm: AppViewModel, nav: Nav) {
                 }
                 Text(fact, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 6.dp))
                 val label = if (target.startsWith("cuisine:")) vm.content.cuisine(target.removePrefix("cuisine:"))?.let { "${it.flag} ${it.name} кухня" }
+                else if (target.startsWith("article:")) vm.knowledge.articles.firstOrNull { it.id == target.removePrefix("article:") }?.let { "${it.emoji} ${it.title}" }
                 else recipes.firstOrNull { it.id == target }?.title
                 if (label != null) Text(
                     "→ $label", color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(top = 8.dp).clickable {
-                        if (target.startsWith("cuisine:")) nav.cuisine(target.removePrefix("cuisine:")) else nav.recipe(target)
+                        when {
+                            target.startsWith("cuisine:") -> nav.cuisine(target.removePrefix("cuisine:"))
+                            target.startsWith("article:") -> nav.article(target.removePrefix("article:"))
+                            else -> nav.recipe(target)
+                        }
                     },
                 )
             }

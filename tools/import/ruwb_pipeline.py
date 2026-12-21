@@ -14,7 +14,8 @@ COURSE = [(r"перв|суп|борщ|щи\b|солянк|уха|окрошк|б
 METH = [(r"аэрогрил", "airfryer"), (r"мультиварк", "multicooker"), (r"микроволн", "microwave"), (r"гриль|мангал|шампур|углях", "grill"), (r"на пару|пароварк", "steamer"),
         (r"духовк|запек|запеч|выпек", "oven"), (r"сковород|обжар|жар", "pan"), (r"кастрюл|варит|вари|отвар|кипят|туш", "pot")]
 CMAP = {c["name"].split()[0].lower()[:7]: c["id"] for c in CUI}
-ADJ = [(c["name"].split()[0].lower()[:-2], c["id"]) for c in CUI if c["id"] not in ("world", "home")]
+ADJ = [(c["name"].split()[0].lower()[:-2], c["id"]) for c in CUI
+       if c["id"] not in ("world", "home") and not c["id"].startswith("us_") and re.search(r"(ая|ий)$", c["name"].split()[0])]
 COUNTRY = [(r"итали", "italian"), (r"франц", "french"), (r"испан", "spanish"), (r"греци|греческ", "greek"), (r"германи|немец", "german"), (r"венгр", "hungarian"),
            (r"англи|британ|шотланд|ирланд", "british"), (r"польш|польск", "polish"), (r"турци|турец", "turkish"), (r"ливан", "lebanese"), (r"марокк", "moroccan"),
            (r"инди[яйи]|индийск", "indian"), (r"кита[йя]|китайск", "chinese"), (r"япони|японск", "japanese"), (r"коре[яйи]|корейск", "korean"), (r"таиланд|тайск", "thai"),
