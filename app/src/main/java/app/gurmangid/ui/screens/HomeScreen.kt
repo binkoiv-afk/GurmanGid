@@ -61,7 +61,7 @@ fun HomeScreen(vm: AppViewModel, nav: Nav) {
     var factSeed by rememberSaveable { mutableIntStateOf(LocalDate.now().dayOfYear) }
 
     val facts = remember(recipes) {
-        recipes.flatMap { r -> r.facts.map { it to r.id } } +
+        recipes.filter { !it.isImported }.flatMap { r -> r.facts.map { it to r.id } } +
             vm.content.cuisines.flatMap { c -> c.facts.map { it to "cuisine:${c.id}" } }
     }
     val dayIndex = LocalDate.now().toEpochDay().toInt()

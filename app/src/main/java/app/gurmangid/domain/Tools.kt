@@ -118,7 +118,10 @@ object MenuPlanner {
 
     fun plan(all: List<Recipe>, targetKcal: Int, diets: Set<Diet>, seed: Long): List<Slot> {
         val rnd = kotlin.random.Random(seed)
-        val pool = all.filter { r -> diets.all { it in r.diets } && r.perServing.kcal > 0 }
+        val ok = all.filter { r -> diets.all { it in r.diets } && r.perServing.kcal > 0 }
+        // Авторские рецепты проверены вручную: меню строим из них, импортированные — только если своих мало.
+        val curated = ok.filter { !it.isImported }
+        val pool = if (curated.size >= 40) curated + ok.filter { it.isImported && it.id.startsWith("ru_") } else ok
         fun pick(courses: Set<Course>): Recipe? = pool.filter { it.course in courses }.randomOrNull(rnd)
 
         val breakfast = pick(setOf(Course.BREAKFAST)) ?: pick(setOf(Course.BAKING, Course.SALAD))

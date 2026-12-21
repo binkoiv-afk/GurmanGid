@@ -166,6 +166,8 @@ data class Recipe(
     val total: Nutrition by lazy { lines.fold(Nutrition()) { acc, l -> acc + l.nutrition() } }
     val perServing: Nutrition get() = total * (1.0 / servings.coerceAtLeast(1))
     val ingredientKeys: Set<String> get() = lines.map { it.key }.toSet()
+    /** Рецепт импортирован из открытых источников (Викиучебник, старинные книги), а не составлен вручную. */
+    val isImported: Boolean get() = id.startsWith("wb_") || id.startsWith("bk_") || id.startsWith("ru_")
 }
 
 fun RecipeLine.nutrition(grams: Double = this.grams): Nutrition {
