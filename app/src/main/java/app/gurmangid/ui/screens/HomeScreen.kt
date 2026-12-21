@@ -137,6 +137,28 @@ fun HomeScreen(vm: AppViewModel, nav: Nav) {
                 QuickAction("🧊", "Что в холодильнике", Modifier.weight(1f)) { nav.tab("fridge") }
                 QuickAction("✍️", "Свой рецепт", Modifier.weight(1f)) { nav.edit() }
             }
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                QuickAction("📜", "История кухонь", Modifier.weight(1f)) { nav.history() }
+                QuickAction("🛠️", "Лайфхаки", Modifier.weight(1f)) { nav.tips() }
+                QuickAction("🛒", "Покупки", Modifier.weight(1f)) { nav.shopping() }
+            }
+        }
+
+        item {
+            val k = vm.knowledge
+            var tipSeed by rememberSaveable { mutableIntStateOf(dayIndex) }
+            val tip = k.tips[Math.floorMod(tipSeed * 31, k.tips.size)]
+            InfoCard(container = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Row {
+                    Text("🛠️ Лайфхак дня", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    IconButton(onClick = { tipSeed += 1 }, modifier = Modifier.height(24.dp)) { Icon(Icons.Outlined.Refresh, "Другой совет") }
+                }
+                Text(tip.t, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
+                Text(
+                    "→ Все ${k.tips.size} советов", color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 8.dp).clickable { nav.tips(tip.c) },
+                )
+            }
         }
 
         if (dishOfDay != null) item {

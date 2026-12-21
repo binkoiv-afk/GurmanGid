@@ -34,7 +34,7 @@ data class PackIndex(val packs: List<PackInfo> = emptyList())
 
 object PackStore {
     /** Адрес каталога пакетов. Пустая строка: онлайн-обновления выключены. */
-    const val INDEX_URL = ""
+    const val INDEX_URL = "https://raw.githubusercontent.com/binkoiv-afk/gurmangid/main/packs/index.json"
 
     private fun dir(context: Context) = File(context.filesDir, "packs").apply { mkdirs() }
 

@@ -7,6 +7,7 @@ import app.gurmangid.GurmanApp
 import app.gurmangid.data.DiaryEntity
 import app.gurmangid.data.FavoriteEntity
 import app.gurmangid.data.FolderEntity
+import app.gurmangid.data.Knowledge
 import app.gurmangid.data.FolderItemEntity
 import app.gurmangid.data.Nutrition
 import app.gurmangid.data.Recipe
@@ -28,6 +29,7 @@ import java.time.LocalDate
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     val repo = (app as GurmanApp).repository
     val content get() = repo.content
+    val knowledge: Knowledge by lazy { Knowledge.load(app) }
     private val dao = repo.dao
 
     private fun <T> kotlinx.coroutines.flow.Flow<T>.state(initial: T): StateFlow<T> =

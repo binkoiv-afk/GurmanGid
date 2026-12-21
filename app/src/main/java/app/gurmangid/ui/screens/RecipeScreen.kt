@@ -147,6 +147,7 @@ fun RecipeScreen(vm: AppViewModel, nav: Nav, id: String) {
                     r.diets.forEach { d -> AssistChip({ nav.list("diet", d.id, d.title) }, { Text("✓ ${d.title}") }) }
                 }
                 if (r.about.isNotBlank()) Text(r.about, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(horizontal = 16.dp))
+                airfryerHint(r)?.let { hint -> InfoCard { Text(hint, style = MaterialTheme.typography.bodyMedium) } }
                 Spacer(Modifier.height(8.dp))
                 SecondaryTabRow(selectedTabIndex = tab) {
                     listOf("Рецепт", "История", "Вариации (${family.size})").forEachIndexed { i, t ->
@@ -446,4 +447,17 @@ fun FolderPicker(vm: AppViewModel, recipeId: String, onDismiss: () -> Unit) {
         },
         confirmButton = { TextButton(onDismiss) { Text("Готово") } },
     )
+}
+
+
+/** Подсказка, как приготовить духовочное или жареное блюдо в аэрогриле. */
+fun airfryerHint(r: Recipe): String? {
+    if (app.gurmangid.data.Method.AIRFRYER in r.methods) return null
+    return when {
+        app.gurmangid.data.Method.OVEN in r.methods ->
+            "🌀 В аэрогриле: температура на 20 °C ниже, чем в духовке, время на 20–25 % меньше. Выпечку ставьте в форме, которая помещается в чашу, и проверяйте шпажкой на 5 минут раньше."
+        app.gurmangid.data.Method.PAN in r.methods && r.course in setOf(app.gurmangid.data.Course.MAIN, app.gurmangid.data.Course.SIDE, app.gurmangid.data.Course.APPETIZER) ->
+            "🌀 Можно без сковороды: сбрызните маслом и готовьте в аэрогриле в один слой при 180–200 °C, переворачивая на середине. Масла уйдёт в 3–4 раза меньше."
+        else -> null
+    }
 }

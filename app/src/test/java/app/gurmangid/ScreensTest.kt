@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
@@ -69,5 +70,20 @@ class ScreensTest {
         shot("14_health")
         rule.onNodeWithText("Меню на день", substring = true).performClick()
         shot("15_menu")
+    }
+
+    @Test
+    fun knowledge() {
+        skipWelcome()
+        shot("20_home_tips")
+        rule.onNodeWithText("Лайфхаки").performClick()
+        shot("21_tips")
+        rule.onNodeWithText("🐟 Рыба и морепродукты").performClick()
+        shot("22_tips_fish")
+        rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        rule.onNodeWithText("История кухонь").performClick()
+        shot("23_history")
+        rule.onNodeWithText("Колумбов обмен", substring = true).performScrollTo().performClick()
+        shot("24_article")
     }
 }

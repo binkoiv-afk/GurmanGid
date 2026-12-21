@@ -1,5 +1,7 @@
 package app.gurmangid.ui
 
+import androidx.compose.ui.unit.sp
+
 import android.net.Uri
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -26,7 +28,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import app.gurmangid.ui.screens.ArticleScreen
 import app.gurmangid.ui.screens.CatalogScreen
+import app.gurmangid.ui.screens.HistoryScreen
+import app.gurmangid.ui.screens.TipsScreen
 import app.gurmangid.ui.screens.CookModeScreen
 import app.gurmangid.ui.screens.CuisineScreen
 import app.gurmangid.ui.screens.EditRecipeScreen
@@ -66,6 +71,9 @@ class Nav(private val nav: NavHostController) {
     fun startOnboardingProfile() = nav.navigate("profile?onboarding=true")
     fun menu() = nav.navigate("menu")
     fun shopping() = nav.navigate("shopping")
+    fun tips(category: Int = -1) = nav.navigate("tips?cat=$category")
+    fun history() = nav.navigate("history")
+    fun article(id: String) = nav.navigate("article/$id")
     fun tab(route: String) = nav.navigate(route) {
         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
@@ -90,7 +98,7 @@ fun GurmanRoot() {
                             selected = current == t.route,
                             onClick = { nav.tab(t.route) },
                             icon = { Icon(t.icon, contentDescription = t.title) },
-                            label = { Text(t.title, maxLines = 1, style = androidx.compose.material3.MaterialTheme.typography.labelSmall, softWrap = false) },
+                            label = { Text(t.title, maxLines = 1, style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.sp), softWrap = false) },
                         )
                     }
                 }
@@ -142,6 +150,12 @@ fun GurmanRoot() {
             ) { e -> ProfileScreen(vm, nav, e.arguments!!.getBoolean("onboarding")) }
             composable("menu") { MenuScreen(vm, nav) }
             composable("shopping") { ShoppingScreen(vm, nav) }
+            composable(
+                "tips?cat={cat}",
+                arguments = listOf(androidx.navigation.navArgument("cat") { type = androidx.navigation.NavType.IntType; defaultValue = -1 }),
+            ) { e -> TipsScreen(vm, nav, e.arguments!!.getInt("cat")) }
+            composable("history") { HistoryScreen(vm, nav) }
+            composable("article/{id}") { e -> ArticleScreen(vm, nav, e.arguments!!.getString("id")!!) }
         }
     }
 }
