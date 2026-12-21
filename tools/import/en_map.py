@@ -1,0 +1,88 @@
+# Сопоставление английских названий продуктов с ключами справочника. Порядок важен: сначала более точные.
+M = [
+ ("egg yolk", "egg_yolk"), ("yolk", "egg_yolk"), ("egg white", "egg_white"), ("quail egg", "quail_egg"), ("egg", "egg"),
+ ("sweet potato", "sweet_potato"), ("potato", "potato"),
+ ("green onion", "green_onion"), ("spring onion", "green_onion"), ("scallion", "green_onion"), ("chive", "green_onion"),
+ ("red onion", "red_onion"), ("shallot", "shallot"), ("leek", "leek"), ("onion", "onion"),
+ ("garlic powder", "garlic"), ("garlic", "garlic"), ("carrot", "carrot"), ("beetroot", "beet"), ("beet", "beet"),
+ ("sauerkraut", "sauerkraut"), ("red cabbage", "red_cabbage"), ("napa cabbage", "chinese_cabbage"), ("chinese cabbage", "chinese_cabbage"), ("bok choy", "chinese_cabbage"), ("cabbage", "cabbage"),
+ ("cauliflower", "cauliflower"), ("broccoli", "broccoli"),
+ ("tomato paste", "tomato_paste"), ("tomato puree", "tomato_paste"), ("ketchup", "ketchup"), ("tomato sauce", "canned_tomato"),
+ ("canned tomato", "canned_tomato"), ("crushed tomato", "canned_tomato"), ("diced tomato", "canned_tomato"), ("cherry tomato", "cherry_tomato"), ("tomato", "tomato"),
+ ("pickle", "pickles"), ("gherkin", "pickles"), ("cucumber", "cucumber"),
+ ("bell pepper", "bell_pepper"), ("green pepper", "bell_pepper"), ("red pepper flake", "chili_dry"), ("red pepper", "bell_pepper"), ("capsicum", "bell_pepper"), ("pimento", "bell_pepper"),
+ ("jalapeño", "jalapeno"), ("jalapeno", "jalapeno"), ("chili powder", "chili_dry"), ("chilli powder", "chili_dry"), ("cayenne", "chili_dry"), ("chili flake", "chili_dry"), ("chile", "chili"), ("chili", "chili"), ("chilli", "chili"),
+ ("zucchini", "zucchini"), ("courgette", "zucchini"), ("squash", "zucchini"), ("eggplant", "eggplant"), ("aubergine", "eggplant"), ("pumpkin", "pumpkin"),
+ ("spinach", "spinach"), ("sorrel", "sorrel"), ("arugula", "arugula"), ("rocket", "arugula"), ("romaine", "romaine"), ("lettuce", "lettuce"),
+ ("celeriac", "celery_root"), ("celery", "celery"), ("radish", "radish"), ("turnip", "turnip"), ("daikon", "daikon"),
+ ("shiitake", "shiitake"), ("dried mushroom", "dried_mushroom"), ("porcini", "forest_mushroom"), ("mushroom", "mushroom"),
+ ("corn", "corn"), ("pea", "green_peas"), ("green bean", "green_beans"), ("string bean", "green_beans"),
+ ("avocado", "avocado"), ("olive oil", "olive_oil"), ("olive", "olives"), ("caper", "capers"),
+ ("dill", "dill"), ("parsley", "parsley"), ("cilantro", "cilantro"), ("coriander leaves", "cilantro"), ("fresh coriander", "cilantro"), ("basil", "basil"), ("mint", "mint"),
+ ("ginger", "ginger"), ("lemongrass", "lemongrass"), ("horseradish", "horseradish"), ("nori", "seaweed_nori"), ("bean sprout", "bean_sprouts"),
+ ("apple juice", "apple_juice"), ("apple", "apple"), ("pear", "pear"), ("lemon juice", "lemon_juice"), ("lemon zest", "lemon"), ("lemon", "lemon"), ("lime", "lime"),
+ ("orange juice", "orange_juice"), ("orange", "orange"), ("banana", "banana"), ("strawberr", "strawberry"), ("raspberr", "raspberry"), ("blueberr", "blueberry"),
+ ("cherr", "cherry"), ("cranberr", "cranberry"), ("currant", "currant"), ("plum", "plum"), ("apricot", "apricot"), ("peach", "peach"), ("mango", "mango"),
+ ("pineapple", "pineapple"), ("pomegranate", "pomegranate"), ("grape", "grapes"), ("raisin", "raisins"), ("prune", "prunes"), ("date", "dates"),
+ ("coconut milk", "coconut_milk"), ("coconut cream", "coconut_milk"), ("coconut", "coconut_flakes"),
+ ("ground beef", "minced_beef"), ("minced beef", "minced_beef"), ("beef mince", "minced_beef"), ("hamburger", "minced_beef"), ("ground pork", "minced_meat"), ("ground meat", "minced_meat"),
+ ("ground chicken", "minced_chicken"), ("ground turkey", "minced_chicken"),
+ ("beef broth", "bone_broth"), ("beef stock", "bone_broth"), ("chicken broth", "chicken_broth"), ("chicken stock", "chicken_broth"), ("vegetable stock", "chicken_broth"), ("vegetable broth", "chicken_broth"), ("stock", "chicken_broth"), ("broth", "chicken_broth"),
+ ("chicken breast", "chicken_breast"), ("chicken thigh", "chicken_thigh"), ("chicken wing", "chicken_wings"), ("drumstick", "chicken_drumstick"), ("chicken liver", "chicken_liver"), ("chicken", "chicken"),
+ ("turkey", "turkey"), ("duck", "duck"), ("rabbit", "rabbit"), ("veal", "veal"), ("lamb", "lamb"), ("mutton", "lamb"),
+ ("bacon", "bacon"), ("pancetta", "guanciale"), ("prosciutto", "ham"), ("ham", "ham"), ("chorizo", "chorizo"), ("sausage", "smoked_sausage"), ("salami", "smoked_sausage"),
+ ("pork chop", "pork_lean"), ("pork loin", "pork_lean"), ("tenderloin", "pork_lean"), ("pork", "pork"), ("liver", "liver_beef"),
+ ("steak", "beef_lean"), ("sirloin", "beef_lean"), ("brisket", "beef_ribs"), ("beef", "beef"),
+ ("smoked salmon", "salmon_salted"), ("salmon", "salmon"), ("cod", "cod"), ("haddock", "cod"), ("pollock", "pollock"), ("hake", "hake"), ("tilapia", "cod"), ("white fish", "cod"), ("trout", "trout"),
+ ("herring", "herring"), ("mackerel", "mackerel"), ("canned tuna", "tuna_canned"), ("tuna", "tuna"), ("shrimp", "shrimp"), ("prawn", "shrimp"), ("mussel", "mussels"), ("squid", "squid"), ("calamari", "squid"),
+ ("anchov", "anchovy"), ("fish sauce", "fish_sauce"), ("caviar", "red_caviar"), ("fish", "cod"),
+ ("buttermilk", "kefir"), ("kefir", "kefir"), ("greek yogurt", "greek_yogurt"), ("yogurt", "yogurt"), ("yoghurt", "yogurt"),
+ ("heavy cream", "cream33"), ("whipping cream", "cream33"), ("double cream", "cream33"), ("sour cream", "sour_cream"), ("crème fraîche", "sour_cream"), ("creme fraiche", "sour_cream"),
+ ("half-and-half", "cream10"), ("light cream", "cream10"), ("single cream", "cream10"), ("cream cheese", "cream_cheese"), ("cream", "cream33"),
+ ("condensed milk", "condensed_milk"), ("milk", "milk"),
+ ("cottage cheese", "cottage_cheese"), ("quark", "cottage_cheese"), ("ricotta", "ricotta"), ("mascarpone", "mascarpone"), ("mozzarella", "mozzarella"), ("feta", "feta"),
+ ("parmesan", "parmesan"), ("parmigiano", "parmesan"), ("pecorino", "pecorino"), ("cheese", "cheese"),
+ ("peanut butter", "peanut_butter"), ("butter", "butter"), ("ghee", "ghee"), ("margarine", "butter"), ("lard", "lard"), ("shortening", "lard"),
+ ("sesame oil", "sesame_oil"), ("vegetable oil", "oil"), ("canola oil", "oil"), ("sunflower oil", "oil"), ("cooking oil", "oil"), ("oil", "oil"), ("mayonnaise", "mayonnaise"), ("mayo", "mayonnaise"),
+ ("all-purpose flour", "flour"), ("plain flour", "flour"), ("self-raising flour", "flour"), ("self-rising flour", "flour"), ("bread flour", "flour"), ("whole wheat flour", "flour"),
+ ("rye flour", "rye_flour"), ("buckwheat flour", "buckwheat_flour"), ("cornmeal", "corn_flour"), ("corn flour", "corn_flour"), ("masa", "corn_flour"), ("polenta", "corn_flour"),
+ ("cornstarch", "starch"), ("corn starch", "starch"), ("cornflour", "starch"), ("starch", "starch"), ("flour", "flour"),
+ ("semolina", "semolina"), ("basmati", "rice"), ("jasmine rice", "rice"), ("arborio", "rice_arborio"), ("brown rice", "rice_brown"), ("sushi rice", "rice_sushi"), ("rice noodle", "rice_noodles"), ("rice vinegar", "rice_vinegar"), ("rice", "rice"),
+ ("buckwheat", "buckwheat"), ("oat", "oats"), ("millet", "millet"), ("barley", "pearl_barley"), ("bulgur", "bulgur"), ("couscous", "couscous"), ("quinoa", "quinoa"),
+ ("spaghetti", "spaghetti"), ("lasagna", "lasagna_sheets"), ("lasagne", "lasagna_sheets"), ("egg noodle", "egg_noodles"), ("noodle", "egg_noodles"), ("udon", "udon"),
+ ("pasta", "pasta"), ("macaroni", "pasta"), ("penne", "pasta"), ("fettuccine", "pasta"), ("linguine", "pasta"), ("tagliatelle", "pasta"),
+ ("breadcrumb", "breadcrumbs"), ("bread crumb", "breadcrumbs"), ("panko", "breadcrumbs"), ("rye bread", "rye_bread"), ("baguette", "baguette"), ("bread", "bread"),
+ ("corn tortilla", "corn_tortilla"), ("tortilla", "tortilla"), ("pita", "pita"), ("puff pastry", "puff_pastry"), ("phyllo", "phyllo"), ("filo", "phyllo"),
+ ("yeast", "yeast"), ("baking powder", "baking_powder"), ("baking soda", "soda"), ("bicarbonate", "soda"), ("gelatin", "gelatin"),
+ ("chickpea", "chickpeas_canned"), ("garbanzo", "chickpeas_canned"), ("red lentil", "lentils_red"), ("lentil", "lentils"), ("black bean", "black_beans"), ("kidney bean", "beans_canned"), ("bean", "beans_canned"),
+ ("split pea", "split_peas"), ("tofu", "tofu"),
+ ("walnut", "walnuts"), ("hazelnut", "hazelnuts"), ("ground almond", "almond_flour"), ("almond flour", "almond_flour"), ("almond", "almonds"), ("pistachio", "pistachios"), ("peanut", "peanuts"),
+ ("pine nut", "pine_nuts"), ("cashew", "cashew"), ("tahini", "tahini"), ("sesame", "sesame"), ("poppy", "poppy_seeds"), ("sunflower seed", "sunflower_seeds"), ("pecan", "walnuts"), ("nut", "walnuts"),
+ ("brown sugar", "brown_sugar"), ("powdered sugar", "powdered_sugar"), ("icing sugar", "powdered_sugar"), ("confectioners", "powdered_sugar"), ("vanilla sugar", "vanilla_sugar"), ("sugar", "sugar"),
+ ("honey", "honey"), ("maple syrup", "maple_syrup"), ("golden syrup", "maple_syrup"), ("corn syrup", "maple_syrup"), ("molasses", "maple_syrup"),
+ ("dark chocolate", "dark_chocolate"), ("semisweet chocolate", "dark_chocolate"), ("chocolate chip", "dark_chocolate"), ("milk chocolate", "milk_chocolate"), ("chocolate", "dark_chocolate"),
+ ("cocoa", "cocoa"), ("jam", "jam"), ("preserves", "jam"), ("instant coffee", "instant_coffee"), ("coffee", "coffee"), ("espresso", "coffee"),
+ ("red wine vinegar", "wine_vinegar"), ("white wine vinegar", "wine_vinegar"), ("balsamic", "balsamic"), ("vinegar", "vinegar"),
+ ("red wine", "wine_red"), ("white wine", "wine_white"), ("wine", "wine_white"), ("brandy", "brandy"), ("cognac", "brandy"), ("rum", "rum"), ("vodka", "vodka"), ("beer", "beer"), ("ale", "beer"), ("marsala", "marsala"), ("sherry", "marsala"),
+ ("water", "water"), ("ice", "water"),
+ ("sea salt", "salt"), ("kosher salt", "salt"), ("salt", "salt"), ("black pepper", "black_pepper"), ("peppercorn", "black_pepper"), ("pepper", "black_pepper"),
+ ("bay lea", "bay_leaf"), ("allspice", "allspice"), ("smoked paprika", "smoked_paprika"), ("paprika", "paprika"), ("cumin", "cumin"), ("coriander", "coriander_seeds"),
+ ("turmeric", "turmeric"), ("garam masala", "garam_masala"), ("curry paste", "curry_paste"), ("curry", "curry"), ("cinnamon", "cinnamon"), ("nutmeg", "nutmeg"), ("clove", "cloves"),
+ ("cardamom", "cardamom"), ("saffron", "saffron"), ("oregano", "oregano"), ("thyme", "thyme"), ("rosemary", "rosemary"), ("herbes de provence", "herbes"), ("italian seasoning", "herbes"), ("mixed herbs", "herbes"), ("sage", "herbes"), ("marjoram", "oregano"), ("tarragon", "herbes"),
+ ("soy sauce", "soy_sauce"), ("soya sauce", "soy_sauce"), ("tamari", "soy_sauce"), ("mirin", "mirin"), ("dijon", "dijon"), ("mustard", "mustard"), ("worcestershire", "worcestershire"),
+ ("miso", "miso"), ("dashi", "dashi"), ("oyster sauce", "oyster_sauce"), ("sriracha", "sriracha"), ("hot sauce", "sriracha"), ("tabasco", "sriracha"), ("tamarind", "tamarind"), ("harissa", "harissa"),
+ ("vanilla", "vanilla"), ("gochujang", "gochujang"), ("kimchi", "kimchi"), ("chestnut", "chestnut"),
+]
+import re
+_C = [(re.compile(r'\b' + re.escape(k)), v) for k, v in M]
+
+def match(text):
+    t = text.lower()
+    # отбрасываем пояснения после запятой («onion, finely chopped»), но если ничего не нашли — ищем во всей строке
+    head = t.split(',')[0]
+    for part in (head, t):
+        best = None; blen = 0
+        for (k, _), (rx, key) in zip(M, _C):
+            if len(k) > blen and rx.search(part): best, blen = key, len(k)
+        if best: return best
+    return None
