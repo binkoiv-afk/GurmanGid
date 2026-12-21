@@ -1,5 +1,13 @@
 # Сопоставление английских названий продуктов с ключами справочника. Порядок важен: сначала более точные.
 M = [
+ ("goose", "goose"), ("buttermilk", "buttermilk"), ("sour milk", "buttermilk"), ("thick milk", "buttermilk"), ("molasses", "molasses"), ("treacle", "molasses"),
+ ("golden syrup", "golden_syrup"), ("corn syrup", "golden_syrup"), ("corn meal", "cornmeal"), ("cornmeal", "cornmeal"), ("indian meal", "cornmeal"), ("polenta", "cornmeal"),
+ ("tapioca", "tapioca"), ("sago", "sago"), ("arrowroot", "starch"), ("cornstarch", "starch"), ("corn starch", "starch"), ("corn-starch", "starch"), ("suet", "suet"), ("tongue", "tongue"), ("kidney bean", "kidney_beans"), ("kidney", "kidney"),
+ ("oyster", "oysters"), ("crab", "crab"), ("lobster", "lobster"), ("sherry", "sherry"), ("madeira", "sherry"), ("port wine", "wine_red"), ("claret", "wine_red"), ("white wine", "wine_white"), ("wine", "wine_white"),
+ ("saleratus", "soda"), ("bicarbonate", "soda"), ("fowl", "chicken"), ("capon", "chicken"), ("pullet", "chicken"), ("drippings", "lard"), ("dripping", "lard"),
+ ("haddock", "white_fish"), ("halibut", "white_fish"), ("sole", "white_fish"), ("whiting", "white_fish"), ("flounder", "white_fish"), ("perch", "pike_perch"), ("pike", "pike_perch"), ("carp", "white_fish"), ("trout", "salmon"), ("barracuda", "white_fish"),
+ ("chocolate", "dark_chocolate"), ("calf's liver", "liver_beef"), ("liver", "liver_beef"), ("macaroni", "pasta"), ("vermicelli", "pasta"), ("noodle", "egg_noodles"), ("crumbs", "breadcrumbs"),
+ ("stale bread", "bread"), ("loaf", "bread"), ("barley", "pearl_barley"), ("sweet cream", "cream33"), ("cream", "cream33"),
  ("egg yolk", "egg_yolk"), ("yolk", "egg_yolk"), ("egg white", "egg_white"), ("quail egg", "quail_egg"), ("egg", "egg"),
  ("sweet potato", "sweet_potato"), ("potato", "potato"),
  ("green onion", "green_onion"), ("spring onion", "green_onion"), ("scallion", "green_onion"), ("chive", "green_onion"),

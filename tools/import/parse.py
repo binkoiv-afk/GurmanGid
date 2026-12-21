@@ -2,14 +2,14 @@
 import re, unicodedata
 FR = {'½':.5,'⅓':1/3,'⅔':2/3,'¼':.25,'¾':.75,'⅛':.125,'⅜':.375,'⅝':.625,'⅞':.875,'⅕':.2,'⅖':.4,'⅗':.6,'⅘':.8,'⅙':1/6,'⅚':5/6}
 UNITS = [
- (r'cups?|c\.', 'cup'), (r'tablespoons?|tbsps?\.?|tbs\.?|tbl\.?|T\b', 'tbsp'), (r'teaspoons?|tsps?\.?|t\b', 'tsp'),
+ (r'breakfast-?cup(?:ful)?s?', 'bcup'), (r'tea-?cup(?:ful)?s?', 'tcup'), (r'wine-?glass(?:ful)?(?:es|s)?', 'wglass'), (r'dessert-?spoon(?:ful)?s?', 'dsp'), (r'salt-?spoon(?:ful)?s?', 'ssp'), (r'gills?', 'gill'), (r'cups?(?:fuls?)?|c\.', 'cup'), (r'table-?spoon(?:ful)?s?|spoonfuls?|tablespoons?|tbsps?\.?|tbs\.?|tbl\.?|T\b', 'tbsp'), (r'tea-?spoon(?:ful)?s?|teaspoons?|tsps?\.?|t\b', 'tsp'),
  (r'kilograms?|kgs?\.?', 'kg'), (r'grams?|gr?\.?\b|gms?', 'g'), (r'ounces?|oz\.?', 'oz'), (r'pounds?|lbs?\.?', 'lb'),
  (r'millilit(?:er|re)s?|ml\.?', 'ml'), (r'decilit(?:er|re)s?|dl', 'dl'), (r'lit(?:er|re)s?|l\b', 'l'), (r'pints?|pt\.?', 'pint'), (r'quarts?|qt\.?', 'quart'),
  (r'fl\.? ?oz\.?|fluid ounces?', 'floz'), (r'pinch(?:es)?|dash(?:es)?', 'pinch'), (r'cloves?', 'clove'), (r'cans?|tins?', 'can'),
  (r'sticks?', 'stick'), (r'slices?', 'slice'), (r'bunch(?:es)?', 'bunch'), (r'heads?', 'head'), (r'sprigs?', 'sprig'), (r'stalks?|ribs?', 'stalk'),
  (r'handfuls?', 'handful'), (r'packages?|packets?|pkgs?\.?', 'pkg'), (r'large|medium|small|whole|pieces?|pcs?|ea\.?|each', 'pc'),
 ]
-ML = {'cup':240,'tbsp':15,'tsp':5,'ml':1,'dl':100,'l':1000,'pint':473,'quart':946,'floz':29.6}
+ML = {'bcup':240,'tcup':180,'wglass':60,'dsp':10,'ssp':1.2,'gill':142,'cup':240,'tbsp':15,'tsp':5,'ml':1,'dl':100,'l':1000,'pint':473,'quart':946,'floz':29.6}
 G = {'g':1,'kg':1000,'oz':28.35,'lb':453.6}
 
 def num(s):
@@ -25,7 +25,20 @@ def num(s):
         except ValueError: return None
     return tot if ok else None
 
-QTY = r'((?:\d+(?:[.,]\d+)?\s*)?(?:\d+/\d+|[½⅓⅔¼¾⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚])?)'
+QTY = r'((?:\d+\s+)?\d+/\d+|\d+(?:[.,]\d+)?)?'
+NUMW = {'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'ten':10,'eleven':11,'twelve':12,
+        'fifteen':15,'twenty':20,'thirty':30,'forty':40,'fifty':50,'a dozen':12,'dozen':12,'half a dozen':6}
+FRW = {'half':'1/2','one-half':'1/2','one half':'1/2','one-third':'1/3','one third':'1/3','two-thirds':'2/3','one-fourth':'1/4','one-quarter':'1/4','a quarter':'1/4','three-fourths':'3/4','three-quarters':'3/4','one-eighth':'1/8'}
+def words_to_numbers(t):
+    """«one and one-half cups» → «1 1/2 cups», «half a cup» → «1/2 cup», «a cup» → «1 cup»."""
+    for w, v in sorted(FRW.items(), key=lambda x: -len(x[0])):
+        t = re.sub(r'\b' + w + r'\b(?: an?\b)?', v, t, flags=re.I)
+    for w, v in sorted(NUMW.items(), key=lambda x: -len(x[0])):
+        t = re.sub(r'\b' + w + r'\b', str(v), t, flags=re.I)
+    t = re.sub(r'(\d+) and (\d+/\d+)', r'\1 \2', t)
+    t = re.sub(r'\b(an?)\s+(?=(?:heaping |level |large |small |scant |good |full )?(?:cup|tablespoon|teaspoon|pint|quart|gill|pound|ounce|dessert|salt|tea|breakfast|wine|pinch|dash|lb))', '1 ', t, flags=re.I)
+    return t
+
 def parse_line(line):
     t = re.sub(r'(\d+)?\s*([' + ''.join(FR) + r'])', lambda m: ' ' + str(round((int(m[1]) if m[1] else 0) + FR[m[2]], 3)) + ' ', line)
     t = unicodedata.normalize('NFKC', t).replace('⁄', '/')
@@ -34,7 +47,7 @@ def parse_line(line):
     # диапазон «2-3» → берём среднее
     t = re.sub(r'(\d+(?:[.,]\d+)?)\s*(?:-|–|to)\s*(\d+(?:[.,]\d+)?)', lambda m: str((float(m[1].replace(',','.'))+float(m[2].replace(',','.')))/2), t, count=1)
     m = re.match(r'^' + QTY + r'\s*(.*)$', t)
-    q = num(m[1]) if m and m[1].strip() else None
+    q = num(m[1]) if m and m[1] and m[1].strip() else None
     rest = m[2] if m else t
     rest = re.sub(r'^\([^)]*\)\s*', '', rest)
     unit = None
