@@ -74,12 +74,37 @@ class Content(
         if (ps.kcal in 1.0..limit) out += Diet.LOSE
         if (ps.sugar <= 8.0 && r.course != Course.DESSERT && r.course != Course.BAKING) out += Diet.DIABETIC
         if (ps.kcal > 0 && ps.protein * 4 / ps.kcal >= 0.28) out += Diet.PROTEIN
+        if (isTable5(r, ps)) out += Diet.TABLE5
         return out
+    }
+
+    /** Стол №5 по Певзнеру: варёное, тушёное, на пару или запечённое без корки; без острого, кислого, копчёного и жирного. */
+    private fun isTable5(r: Recipe, ps: Nutrition): Boolean {
+        if (ps.kcal <= 0 || ps.fat > 18.0) return false
+        if (r.methods.any { it in T5_BAD_METHODS }) return false
+        if (r.lines.any { it.key in T5_BAD || (it.ingredient.cat == "drink" && it.key in ALCOHOL) }) return false
+        if (r.course == Course.BAKING && r.lines.any { it.key == "yeast" || it.key == "puff_pastry" }) return false
+        if (T5_BAD_TITLE.containsMatchIn(r.title.lowercase())) return false
+        return r.steps.none { T5_BAD_STEP.containsMatchIn(it.lowercase()) }
     }
 
     companion object {
         private val ALCOHOL = setOf("wine_red", "wine_white", "brandy", "rum", "vodka", "beer", "marsala")
         private val HOT = setOf("chili", "chili_dry", "jalapeno")
+        private val T5_BAD_METHODS = setOf(Method.PAN, Method.GRILL, Method.KAZAN, Method.AIRFRYER)
+        private val T5_BAD = setOf(
+            "chili", "chili_dry", "jalapeno", "sriracha", "gochujang", "adjika", "harissa", "curry_paste", "tom_yum_paste", "kimchi",
+            "garlic", "horseradish", "mustard", "dijon", "black_pepper", "allspice", "cloves", "ginger", "curry", "garam_masala",
+            "bacon", "pork_belly", "lard", "salo", "suet", "smoked_sausage", "sausage_boiled", "chorizo", "guanciale", "ham", "duck", "goose",
+            "liver_beef", "chicken_liver", "kidney", "tongue", "bone_broth", "mackerel", "herring", "salmon_salted", "red_caviar", "anchovy",
+            "sorrel", "spinach", "radish", "daikon", "green_onion", "forest_mushroom", "mushroom", "dried_mushroom", "shiitake",
+            "vinegar", "wine_vinegar", "rice_vinegar", "balsamic", "mayonnaise", "ketchup", "worcestershire", "pickles", "sauerkraut", "capers", "olives",
+            "cream33", "mascarpone", "cocoa", "dark_chocolate", "milk_chocolate", "coffee", "instant_coffee", "condensed_milk",
+            "beans", "kidney_beans", "black_beans", "beans_canned", "chickpeas", "chickpeas_canned", "split_peas", "lentils", "lentils_red",
+            "puff_pastry", "phyllo", "mineral_water", "kvass", "tkemali", "lemon",
+        )
+        private val T5_BAD_TITLE = Regex("остр|пикант|малосол|солён|солен|квашен|маринов|наливк|настойк|ликёр|ликер|вино\\b|винн|глинтвейн|пунш|копч|жарен|фри\\b|шашлык|мороженое|пломбир|сало|чесноч|хрен|горчич|кетчуп|аджик|грибн|шоколад")
+        private val T5_BAD_STEP = Regex("обжар|поджар|жарьте|зажар|фритюр|до корочк|до румян|копч|во фритюр")
         private val SALTY = setOf("soy_sauce", "fish_sauce", "olives", "capers", "anchovy", "bacon", "feta", "pickles", "parmesan")
 
         /** Встроенная база из assets + скачанные пакеты рецептов из filesDir/packs. */
